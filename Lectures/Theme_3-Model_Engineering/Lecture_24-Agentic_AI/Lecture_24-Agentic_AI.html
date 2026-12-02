@@ -737,8 +737,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><a id="24.1.1-common-agent-design-patterns"></a></p>
 <section id="common-agent-design-patterns" class="level3">
 <h3 class="anchored" data-anchor-id="common-agent-design-patterns">24.1.1 Common Agent Design Patterns</h3>
-<p>The dominant agent design patterns that form the foundation of many modern AI agent systems include ReAct, Plan-and-Execute, and Reflexion.</p>
-<p><strong>ReAct (Reason + Act)</strong> is the most common pattern and combines the reason and act modes in one continuous loop, consisting of:</p>
+<p>The dominant agent design patterns that form the foundation of many modern AI agent systems are ReAct, Plan-and-Execute, and Reflexion.</p>
+<p><strong>ReAct (Reason + Act)</strong> combines the reason and act modes in one continuous loop. For example, if the user asks “What should I wear in Chicago today?”, the ReAct loop can include the following steps:</p>
 <ol type="1">
 <li><em>Thought</em>: The agent analyzes the current step and explains its reasoning steps. Example: “I need to check the weather in Chicago before recommending clothing.”</li>
 <li><em>Action</em>: The agent performs a tool call, such as a web search. Example: “Get the weather for Chicago”.</li>
@@ -746,9 +746,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><em>Update</em>: The agent uses the new information and continues the cycle. Example: “Since it’s raining, I should suggest a raincoat.”</li>
 </ol>
 <p>This continuous loop helps the agent correct itself and produce more reliable responses. If an Action fails (for example, if a tool returns an error), the agent notices the failure in the Observation step and can adjust its plan in the next Thought step, instead of producing an incorrect answer.</p>
-<p><strong>Plan-and-Execute</strong> separates the task into two stages: first the agent creates a multi-step plan, and then it executes each step, often using smaller or specialized models. This approach is efficient for structured tasks and is widely used in production systems where speed and cost matter.</p>
+<p><strong>Plan-and-Execute</strong> separates the task into two stages: planning and execution. First the agent creates a multi-step plan, and then it executes each step, often using smaller or specialized models. This approach is efficient for structured tasks and is widely used in production systems where speed and cost matter.</p>
 <p><strong>Reflexion</strong> enables an agent to critique its own outputs, learn from mistakes, and iteratively improve its reasoning. It is especially useful for tasks where accuracy is critical, as the agent builds a self-feedback loop to refine future attempts.</p>
-<p>Modern agent frameworks often combine these design patterns for better performance. E.g., ReAct + Reflexion agents act step-by-step and self-correct across attempts, or Plan-and-Execute + ReAct agents can first generate a plan but use ReAct loops to execute complex steps. As well as, high-end autonomous agents can combine all three patterns.</p>
+<p>To summarize, ReAct addresses how an agent chooses its next action, Plan-and-Execute addresses how it organizes several actions in advance, and Reflexion addresses how it uses feedback from one attempt to guide the next. Modern agent frameworks often combine these design patterns for better performance. E.g., ReAct + Reflexion agents act step-by-step and self-correct across attempts, or Plan-and-Execute + ReAct agents can first generate a plan but use ReAct loops to execute complex steps. As well as, high-end autonomous agents can combine all three patterns.</p>
 <p><a id="24.1.2-agentic-frameworks"></a></p>
 </section>
 <section id="agentic-frameworks" class="level3">
