@@ -84,9 +84,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../../site_libs/bootstrap/bootstrap-90dd6b352e7236cceeb5dfdbb7cff062.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="../../../site_libs/bootstrap/bootstrap-dark-70f5736893d6fc5b17fd374ac47833c2.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="../../../site_libs/bootstrap/bootstrap-90dd6b352e7236cceeb5dfdbb7cff062.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-28ac89ab23b67e56dc7dada1a5269a5c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../../site_libs/bootstrap/bootstrap-dark-60257adf306e383d6a0a44d95ccb1aeb.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../../site_libs/bootstrap/bootstrap-28ac89ab23b67e56dc7dada1a5269a5c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "sidebar",
   "copy-button": false,
@@ -1600,11 +1600,11 @@ Here's how it works:
 <h3 class="anchored" data-anchor-id="building-an-evaluation-pipeline">27.5.2 Building an Evaluation Pipeline</h3>
 <p>In this section, we build a simple evaluation pipeline for a question-answering application served by the vLLM server. The pipeline consists of the following steps:</p>
 <ol type="1">
-<li>A <strong>test dataset</strong> with questions and reference answers.</li>
-<li>A function that runs the <strong>system under test</strong> on every question, and records the responses, the latency, and the number of tokens.</li>
-<li><strong>Reference-based metrics</strong>: exact match, token-level F1 score, and a <em>contains</em> metric.</li>
-<li>An <strong>LLM judge</strong> that scores each response for correctness from 1 to 5.</li>
-<li>A <strong>summary report</strong> and a <strong>quality gate</strong>, which decides whether the version can be deployed.</li>
+<li>A test dataset with questions and reference answers.</li>
+<li>A function that runs the system under test on every question, and records the responses, the latency, and the number of tokens.</li>
+<li>Reference-based metrics, such as exact match, token-level F1 score, and a contains metric.</li>
+<li>An LLM judge that scores each response for correctness from 1 to 5.</li>
+<li>A summary report and a quality gate, which decides whether the version can be deployed.</li>
 </ol>
 <p>Using this pipeline, we compare two versions of the application that use different system prompts.</p>
 <p><strong>Test Dataset</strong></p>
@@ -1612,19 +1612,20 @@ Here's how it works:
 <div id="7f94cb75" class="cell" data-quarto-private-1="{&quot;key&quot;:&quot;executionInfo&quot;,&quot;value&quot;:{&quot;status&quot;:&quot;ok&quot;,&quot;timestamp&quot;:1796872055088,&quot;user_tz&quot;:420,&quot;elapsed&quot;:71,&quot;user&quot;:{&quot;displayName&quot;:&quot;Aleksandar Vakanski&quot;,&quot;userId&quot;:&quot;07675307153279708378&quot;}}}" data-outputid="9b70d83e-863e-4699-ff8c-41e2e0c82c81">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb56"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb56-1"><a href="#cb56-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb56-2"><a href="#cb56-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a>eval_data <span class="op">=</span> pd.DataFrame([</span>
-<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What is the capital of Australia?"</span>, <span class="st">"reference"</span>: <span class="st">"Canberra"</span>},</span>
-<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"How many bits are in a byte?"</span>, <span class="st">"reference"</span>: <span class="st">"8"</span>},</span>
-<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"Which Python library is commonly used for working with DataFrames?"</span>, <span class="st">"reference"</span>: <span class="st">"pandas"</span>},</span>
-<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What does the acronym CNN stand for in deep learning?"</span>, <span class="st">"reference"</span>: <span class="st">"Convolutional Neural Network"</span>},</span>
-<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What is the derivative of x squared?"</span>, <span class="st">"reference"</span>: <span class="st">"2x"</span>},</span>
-<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"Which planet is known as the Red Planet?"</span>, <span class="st">"reference"</span>: <span class="st">"Mars"</span>},</span>
-<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What is the output of len('data') in Python?"</span>, <span class="st">"reference"</span>: <span class="st">"4"</span>},</span>
-<span id="cb56-11"><a href="#cb56-11" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"Which activation function outputs max(0, x)?"</span>, <span class="st">"reference"</span>: <span class="st">"ReLU"</span>},</span>
-<span id="cb56-12"><a href="#cb56-12" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"In what year did the Apollo 11 mission land on the Moon?"</span>, <span class="st">"reference"</span>: <span class="st">"1969"</span>},</span>
-<span id="cb56-13"><a href="#cb56-13" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What metric is the harmonic mean of precision and recall?"</span>, <span class="st">"reference"</span>: <span class="st">"F1 score"</span>},</span>
-<span id="cb56-14"><a href="#cb56-14" aria-hidden="true" tabindex="-1"></a>])</span>
-<span id="cb56-15"><a href="#cb56-15" aria-hidden="true" tabindex="-1"></a>eval_data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb56-3"><a href="#cb56-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A test dataset of 10 questions and answers</span></span>
+<span id="cb56-4"><a href="#cb56-4" aria-hidden="true" tabindex="-1"></a>eval_data <span class="op">=</span> pd.DataFrame([</span>
+<span id="cb56-5"><a href="#cb56-5" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What is the capital of Australia?"</span>, <span class="st">"reference"</span>: <span class="st">"Canberra"</span>},</span>
+<span id="cb56-6"><a href="#cb56-6" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"How many bits are in a byte?"</span>, <span class="st">"reference"</span>: <span class="st">"8"</span>},</span>
+<span id="cb56-7"><a href="#cb56-7" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"Which Python library is commonly used for working with DataFrames?"</span>, <span class="st">"reference"</span>: <span class="st">"pandas"</span>},</span>
+<span id="cb56-8"><a href="#cb56-8" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What does the acronym CNN stand for in deep learning?"</span>, <span class="st">"reference"</span>: <span class="st">"Convolutional Neural Network"</span>},</span>
+<span id="cb56-9"><a href="#cb56-9" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What is the derivative of x squared?"</span>, <span class="st">"reference"</span>: <span class="st">"2x"</span>},</span>
+<span id="cb56-10"><a href="#cb56-10" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"Which planet is known as the Red Planet?"</span>, <span class="st">"reference"</span>: <span class="st">"Mars"</span>},</span>
+<span id="cb56-11"><a href="#cb56-11" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What is the output of len('data') in Python?"</span>, <span class="st">"reference"</span>: <span class="st">"4"</span>},</span>
+<span id="cb56-12"><a href="#cb56-12" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"Which activation function outputs max(0, x)?"</span>, <span class="st">"reference"</span>: <span class="st">"ReLU"</span>},</span>
+<span id="cb56-13"><a href="#cb56-13" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"In what year did the Apollo 11 mission land on the Moon?"</span>, <span class="st">"reference"</span>: <span class="st">"1969"</span>},</span>
+<span id="cb56-14"><a href="#cb56-14" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"question"</span>: <span class="st">"What metric is the harmonic mean of precision and recall?"</span>, <span class="st">"reference"</span>: <span class="st">"F1 score"</span>},</span>
+<span id="cb56-15"><a href="#cb56-15" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb56-16"><a href="#cb56-16" aria-hidden="true" tabindex="-1"></a>eval_data</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-display" data-execution_count="33">
 <div id="df-9d560283-d362-4934-9562-73e06fc83cca" class="colab-df-container">
     <div>
@@ -2093,17 +2094,19 @@ Here's how it works:
 <span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>    r <span class="op">=</span> judge_client.chat.completions.create(</span>
 <span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>        model<span class="op">=</span>JUDGE_MODEL, temperature<span class="op">=</span><span class="dv">0</span>, max_tokens<span class="op">=</span><span class="dv">100</span>,</span>
 <span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>        messages<span class="op">=</span>[{<span class="st">"role"</span>: <span class="st">"user"</span>, <span class="st">"content"</span>: JUDGE_PROMPT.<span class="bu">format</span>(<span class="op">**</span>row)}])</span>
-<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># If the model returned an error instead of a response</span></span>
-<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> r.choices:</span>
-<span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span>, <span class="ss">f"No response from the judge: </span><span class="sc">{</span><span class="bu">str</span>(r)[:<span class="dv">200</span>]<span class="sc">}</span><span class="ss">"</span></span>
-<span id="cb61-9"><a href="#cb61-9" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> r.choices[<span class="dv">0</span>].message.content <span class="kw">or</span> <span class="st">""</span></span>
-<span id="cb61-10"><a href="#cb61-10" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Look for text from the first opening brace to the last closing brace</span></span>
-<span id="cb61-11"><a href="#cb61-11" aria-hidden="true" tabindex="-1"></a>    match <span class="op">=</span> re.search(<span class="vs">r"</span><span class="ch">\{</span><span class="dv">.</span><span class="op">*</span><span class="ch">\}</span><span class="vs">"</span>, text, re.DOTALL)</span>
-<span id="cb61-12"><a href="#cb61-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
-<span id="cb61-13"><a href="#cb61-13" aria-hidden="true" tabindex="-1"></a>        verdict <span class="op">=</span> json.loads(match.group())</span>
-<span id="cb61-14"><a href="#cb61-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">int</span>(verdict[<span class="st">"score"</span>]), verdict[<span class="st">"reason"</span>]</span>
-<span id="cb61-15"><a href="#cb61-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> (<span class="pp">AttributeError</span>, json.JSONDecodeError, <span class="pp">KeyError</span>, <span class="pp">ValueError</span>):</span>
-<span id="cb61-16"><a href="#cb61-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span>, <span class="st">"Could not parse the judge's response"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># If the model returned an error instead of a response</span></span>
+<span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> r.choices:</span>
+<span id="cb61-9"><a href="#cb61-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span>, <span class="ss">f"No response from the judge: </span><span class="sc">{</span><span class="bu">str</span>(r)[:<span class="dv">200</span>]<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb61-10"><a href="#cb61-10" aria-hidden="true" tabindex="-1"></a>    text <span class="op">=</span> r.choices[<span class="dv">0</span>].message.content <span class="kw">or</span> <span class="st">""</span></span>
+<span id="cb61-11"><a href="#cb61-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-12"><a href="#cb61-12" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Look for text from the first opening brace to the last closing brace</span></span>
+<span id="cb61-13"><a href="#cb61-13" aria-hidden="true" tabindex="-1"></a>    match <span class="op">=</span> re.search(<span class="vs">r"</span><span class="ch">\{</span><span class="dv">.</span><span class="op">*</span><span class="ch">\}</span><span class="vs">"</span>, text, re.DOTALL)</span>
+<span id="cb61-14"><a href="#cb61-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span>:</span>
+<span id="cb61-15"><a href="#cb61-15" aria-hidden="true" tabindex="-1"></a>        verdict <span class="op">=</span> json.loads(match.group())</span>
+<span id="cb61-16"><a href="#cb61-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">int</span>(verdict[<span class="st">"score"</span>]), verdict[<span class="st">"reason"</span>]</span>
+<span id="cb61-17"><a href="#cb61-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">except</span> (<span class="pp">AttributeError</span>, json.JSONDecodeError, <span class="pp">KeyError</span>, <span class="pp">ValueError</span>):</span>
+<span id="cb61-18"><a href="#cb61-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">None</span>, <span class="st">"Could not parse the judge's response"</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div id="CrN0IByC0tT6" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb62"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb62-1"><a href="#cb62-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Add the judge scores and the judge reason to the Data Frame</span></span>
@@ -2461,7 +2464,7 @@ Here's how it works:
 </div>
 </div>
 <p><strong>Summary Report and Quality Gate</strong></p>
-<p>Finally, we aggregate the metrics for both versions. The report shows the trade-offs between the versions in quality, latency, and cost. The <em>quality gate</em> checks whether a version meets the minimum requirements for deployment. In a real project, this function would run automatically in a CI/CD pipeline on every change to the prompts, the model, or the code, and block the deployment if the quality drops below the thresholds or below the current production version.</p>
+<p>Finally, we aggregate the metrics for both versions. The report shows the trade-offs between the versions in quality, latency, and cost. The concise prompt (v2) produces much shorter responses, which increases the exact match score and considerably reduces latency and cost. The default prompt (v1) produces verbose responses that fail the exact match, but they were correct for all questions (high contains and judge scores), while the concise prompt answered <code>len('data')</code> incorrectly, and therefore received a lower judge score.</p>
 <div id="5a208794" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate mean values for the metrics for each version, v1 or v2</span></span>
 <span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> summarize(df, name):</span>
@@ -2667,7 +2670,7 @@ Here's how it works:
   </div>
 </div>
 </div>
-<p>The concise prompt (v2) produces much shorter responses, which increases the exact match score and considerably reduces latency and cost. The default prompt (v1) produces verbose responses that fail the exact match, but they were correct for all questions (high <em>contains</em> and judge scores), while the concise prompt answered <code>len('data')</code> incorrectly, and therefore received a lower judge score.</p>
+<p>The <em>quality gate</em> checks whether a version meets the minimum requirements for deployment. In a real project, this function would run automatically in a CI/CD pipeline on every change to the prompts, the model, or the code, and block the deployment if the quality drops below the thresholds or below the current production version.</p>
 <div id="25d895a1" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb67"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Define the three requirements a prompt version must meet</span></span>
 <span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>THRESHOLDS <span class="op">=</span> {<span class="st">"judge_score (1-5)"</span>: <span class="fl">4.0</span>, <span class="st">"contains"</span>: <span class="fl">0.8</span>, <span class="st">"p95_latency_s"</span>: <span class="fl">3.0</span>}</span>
@@ -2710,11 +2713,11 @@ v2: concise prompt
 <h2 class="anchored" data-anchor-id="monitoring-and-production-considerations">27.6 Monitoring and Production Considerations</h2>
 <p>After deployment, an LLM application must be monitored continuously, because both the user requests and the system (model versions, retrieved documents, external APIs) change over time.</p>
 <p><strong>Operational Monitoring</strong></p>
-<p>Operational metrics include TTFT, TPOT, end-to-end latency percentiles, throughput, request error rates, GPU utilization, KV cache usage, and queue length. Alerts are set when the metrics exceed the SLOs, and autoscaling adds or removes model replicas based on the load.</p>
+<p>Operational metrics include TTFT, TPOT, end-to-end latency percentiles, throughput, request error rates, GPU utilization, KV cache usage, and queue length. Alerts are set when the metrics exceed the SLOs.</p>
 <p><strong>Quality Monitoring</strong></p>
 <p>Quality monitoring involves logging the prompts and responses, collecting user feedback, and running automated evaluators such as LLM judges on a sample of production traffic. Failed cases from production should be added to the test dataset, so that the evaluation pipeline improves over time.</p>
 <p><strong>Cost Management</strong></p>
-<p>The cost of LLM applications is driven by the number of tokens. Common strategies to reduce costs include routing simple requests to smaller models, caching responses to frequent requests, prompt caching, limiting the output length, and using quantized models for self-hosted deployments.</p>
+<p>The cost of LLM applications is driven by the number of tokens. Common strategies to reduce costs include routing simple requests to smaller models, caching responses to frequent requests, prompt caching, limiting the output length, and using quantized models.</p>
 <p><strong>Safety and Guardrails</strong></p>
 <p>Deployed LLMs should include input and output guardrails for filtering harmful content, detecting prompt injection attempts, preventing the leakage of personal or confidential information, and validating structured outputs before they are used by other systems. Libraries such as NeMo Guardrails and Llama Guard provide ready-made components for these checks.</p>
 <p><strong>Versioning and Reproducibility</strong></p>
